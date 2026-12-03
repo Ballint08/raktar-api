@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raktár – stock levels</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 860px; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+    p.hint { color: #666; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #ddd; }
+    th { background: #f4f4f4; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.low td { background: #fdecea; }
+    .badge { font-size: .75rem; padding: .1rem .4rem; border-radius: 4px; background: #c62828; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>Stock levels</h1>
+  <p class="hint">Data from <code>GET /api/stock</code>. Rows in red are below their minimum stock.</p>
+  <table>
+    <thead>
+      <tr><th>SKU</th><th>Name</th><th class="num">Stock</th><th class="num">Min</th><th>Unit</th><th></th></tr>
+    </thead>
+    <tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody>
+  </table>
+  <script>
+    fetch('/api/stock')
+      .then(r => r.json())
+      .then(levels => {
+        const tbody = document.getElementById('rows');
+        tbody.innerHTML = '';
+        if (levels.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6">No products yet.</td></tr>';
+          return;
+        }
+        for (const s of levels) {
+          const tr = document.createElement('tr');
+          const low = s.stock < s.minStock;
+          if (low) tr.className = 'low';
+          // textContent (not innerHTML) so product names can't inject HTML
+          [s.sku, s.name, s.stock, s.minStock, s.unit].forEach((v, i) => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            if (i === 2 || i === 3) td.className = 'num';
+            tr.appendChild(td);
+          });
+          const flag = document.createElement('td');
+          if (low) flag.innerHTML = '<span class="badge">LOW</span>';
+          tr.appendChild(flag);
+          tbody.appendChild(tr);
+        }
+      })
+      .catch(() => {
+        document.getElementById('rows').innerHTML = '<tr><td colspan="6">Could not load stock.</td></tr>';
+      });
+  </script>
+</body>
+</html>

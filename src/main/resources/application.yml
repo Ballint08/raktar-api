@@ -1,0 +1,13 @@
+# Default profile: MySQL (start it with `docker compose up -d`).
+spring:
+  application:
+    name: raktar-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/raktar}
+    username: ${DB_USER:raktar}
+    password: ${DB_PASSWORD:raktar}
+  jpa:
+    # Hibernate creates/updates the tables. Fine for a demo; a real project would use Flyway migrations.
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

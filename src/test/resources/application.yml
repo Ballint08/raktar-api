@@ -1,0 +1,10 @@
+# Tests always use an in-memory H2 database, so `mvn test` needs no MySQL.
+spring:
+  datasource:
+    url: jdbc:h2:mem:raktar-test;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
